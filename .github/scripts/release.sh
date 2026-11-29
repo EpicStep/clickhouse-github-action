@@ -1,7 +1,7 @@
 #!/bin/sh
 # Cut a release from the conventional commits since the last vX.Y.Z tag:
 #   feat -> minor, fix -> patch, "type!:" or "BREAKING CHANGE:" -> major,
-#   anything else (ci, chore, docs, ...) -> no release.
+#   any other type -> patch if the files the action is made of changed, else no release.
 # Then move the floating major tag (v1, v2, ...) to the released commit.
 # DRY_RUN=1 only prints what would be released.
 set -eu
@@ -25,8 +25,11 @@ elif printf '%s\n' "$subjects" | grep -qE '^feat(\([^)]*\))?:'; then
   bump=minor
 elif printf '%s\n' "$subjects" | grep -qE '^fix(\([^)]*\))?:'; then
   bump=patch
+# What users get from `uses:`. A change here ships even under a chore/ci/docs commit.
+elif [ -z "$last" ] || ! git diff --quiet "$last" "$target" -- action.yml Dockerfile start-clickhouse.sh; then
+  bump=patch
 else
-  echo "No feat/fix commits since ${last:-the beginning}, nothing to release"
+  echo "No feat/fix commits and no changes to the action since ${last:-the beginning}, nothing to release"
   exit 0
 fi
 
