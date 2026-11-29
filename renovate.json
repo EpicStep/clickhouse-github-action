@@ -1,0 +1,79 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigestsToSemver",
+    "docker:pinDigests"
+  ],
+  "ignorePaths": ["**/node_modules/**", "**/vendor/**"],
+  "postUpdateOptions": ["gomodTidy"],
+  "automerge": true,
+  "automergeType": "branch",
+  "platformAutomerge": false,
+  "reviewers": ["EpicStep"],
+  "semanticCommits": "enabled",
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "ClickHouse image version (+ digest) pinned in action.yml and start-clickhouse.sh",
+      "managerFilePatterns": ["/^action\\.yml$/", "/^start-clickhouse\\.sh$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+.*?(?<currentValue>\\d+(?:\\.\\d+)*)(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?"
+      ]
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Commit types drive automatic releases. CI/test-only deps must not cut a release",
+      "matchManagers": ["github-actions", "gomod"],
+      "semanticCommitType": "chore"
+    },
+    {
+      "description": "What action users run (ClickHouse image, Dockerfile base image): fix -> patch release",
+      "matchManagers": ["dockerfile", "custom.regex"],
+      "semanticCommitType": "fix"
+    },
+    {
+      "description": "ClickHouse image tracked by the regex manager",
+      "matchDepNames": ["clickhouse/clickhouse-server"],
+      "commitMessageTopic": "ClickHouse",
+      "labels": ["clickhouse"]
+    },
+    {
+      "description": "A new ClickHouse release line changes the action default: feat -> minor release",
+      "matchDepNames": ["clickhouse/clickhouse-server"],
+      "matchUpdateTypes": ["minor", "major"],
+      "semanticCommitType": "feat"
+    },
+    {
+      "description": "Bump the go directive in test/go.mod too (CI takes the Go version from it)",
+      "matchManagers": ["gomod"],
+      "matchDepTypes": ["golang"],
+      "rangeStrategy": "bump"
+    },
+    {
+      "description": "Image patch releases and rebuilds (ClickHouse ships patches almost daily): one grouped update per week",
+      "matchDatasources": ["docker"],
+      "matchUpdateTypes": ["patch", "digest"],
+      "groupName": "image patches",
+      "schedule": ["* 0-5 * * 1"]
+    },
+    {
+      "description": "Supply-chain cooldown: propose action and Go module releases only once they are 3+ days old",
+      "matchManagers": ["github-actions", "gomod"],
+      "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "Same cooldown for images. Renovate currently loses Docker Hub release dates for repos with >1000 tags (renovatebot/renovate#46925), so updates without a date pass through instead of being blocked forever; once the fix ships, the 3-day wait applies on its own",
+      "matchDatasources": ["docker"],
+      "minimumReleaseAge": "3 days",
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
+      "description": "A released action version must never change its commit: ignore digest-only updates (a moved tag is a red flag)",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["digest"],
+      "enabled": false
+    }
+  ]
+}
