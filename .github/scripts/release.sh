@@ -6,7 +6,8 @@
 # DRY_RUN=1 only prints what would be released.
 set -eu
 
-target="${GITHUB_SHA:-$(git rev-parse HEAD)}"
+# The checked-out commit: under workflow_run, GITHUB_SHA is the branch tip, not the tested commit.
+target=$(git rev-parse HEAD)
 last=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' "$target" 2>/dev/null || true)
 range="${last:+$last..}$target"
 
