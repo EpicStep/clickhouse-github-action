@@ -9,7 +9,7 @@
   "postUpdateOptions": ["gomodTidy"],
   "automerge": true,
   "automergeType": "pr",
-  "platformAutomerge": false,
+  "platformAutomerge": true,
   "reviewers": ["EpicStep"],
   "semanticCommits": "enabled",
   "customManagers": [
