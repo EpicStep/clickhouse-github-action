@@ -10,7 +10,7 @@ inputs:
     description: 'Version of ClickHouse (Docker image tag, optionally with @sha256 digest)'
     required: false
     # renovate: datasource=docker depName=clickhouse/clickhouse-server
-    default: '26.11.9.22@sha256:e47ce7b84f9a2308207c2da565311711397310dd70842a673ad157928008ff50'
+    default: '26.11.16.15@sha256:c022323edbf6b5ca624226ba3f8b0aa7065ad8ce7ff907f9c66e61c0e7982e5d'
   bind_native:
     description: 'Bind for native interface (https://clickhouse.com/docs/en/interfaces/tcp)'
     required: false
